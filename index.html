@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>بازی دایناسور سایبری | Cyber Cyberpunk Runner</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -17,6 +17,8 @@
             background-color: #0b0f19;
             color: #f3f4f6;
             overflow-x: hidden;
+            /* Prevent pulling down to refresh on mobile devices */
+            overscroll-behavior-y: contain;
         }
         /* Neon effects */
         .neon-border {
@@ -69,6 +71,16 @@
         }
         ::-webkit-scrollbar-thumb:hover {
             background: #374151;
+        }
+        /* Disable long-press context menu on mobile buttons */
+        .no-select {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            touch-action: manipulation;
         }
     </style>
 </head>
@@ -241,11 +253,11 @@
 
             <!-- Touch Action Buttons for Mobile View -->
             <div class="grid grid-cols-2 gap-4 w-full max-w-4xl md:hidden mt-4">
-                <button id="mobileJumpBtn" class="bg-pink-500/20 active:bg-pink-500/40 border border-pink-500/40 text-pink-400 h-20 rounded-2xl flex flex-col items-center justify-center gap-1 transition-all">
+                <button id="mobileJumpBtn" class="bg-pink-500/20 active:bg-pink-500/40 border border-pink-500/40 text-pink-400 h-20 rounded-2xl flex flex-col items-center justify-center gap-1 transition-all no-select">
                     <i class="fa-solid fa-chevron-up text-xl"></i>
-                    <span class="text-xs font-bold">پرش (کلید بالا)</span>
+                    <span class="text-xs font-bold">پرش (کلید بالا / ضربه)</span>
                 </button>
-                <button id="mobileDuckBtn" class="bg-cyan-500/20 active:bg-cyan-500/40 border border-cyan-500/40 text-cyan-400 h-20 rounded-2xl flex flex-col items-center justify-center gap-1 transition-all">
+                <button id="mobileDuckBtn" class="bg-cyan-500/20 active:bg-cyan-500/40 border border-cyan-500/40 text-cyan-400 h-20 rounded-2xl flex flex-col items-center justify-center gap-1 transition-all no-select">
                     <span class="text-xs font-bold">خم شدن (کلید پایین)</span>
                     <i class="fa-solid fa-chevron-down text-xl"></i>
                 </button>
@@ -277,33 +289,14 @@
                 </div>
             </div>
 
-            <!-- Column 2: Simulated Online Players Leaderboard (برترین‌های هفته) -->
+            <!-- Column 2: Simulated Online Players Leaderboard (برترین‌های ماه) -->
             <div class="glass-panel p-5 rounded-2xl border border-gray-800 h-full">
                 <h3 class="text-lg font-bold text-pink-500 mb-3 flex items-center gap-2 border-b border-gray-800 pb-2">
                     <i class="fa-solid fa-trophy"></i>
-                    <span>برترین‌های هفته</span>
+                    <span>برترین‌های ماه</span>
                 </h3>
-                <div class="space-y-3 max-h-[250px] overflow-y-auto pr-1">
-                    <div class="flex justify-between items-center text-sm p-2 rounded-lg bg-pink-500/10 border border-pink-500/20">
-                        <span class="font-bold text-pink-400">۱. amirbinyaz ★</span>
-                        <span class="font-mono text-pink-300">۱۲,۴۵۰</span>
-                    </div>
-                    <div class="flex justify-between items-center text-sm p-2 rounded-lg bg-gray-800/40">
-                        <span>۲. سارا_سایبری</span>
-                        <span class="font-mono text-gray-300">۹,۸۲۰</span>
-                    </div>
-                    <div class="flex justify-between items-center text-sm p-2 rounded-lg bg-gray-800/40">
-                        <span>۳. ماتریکس</span>
-                        <span class="font-mono text-gray-300">۷,۱۵۰</span>
-                    </div>
-                    <div class="flex justify-between items-center text-sm p-2 rounded-lg bg-gray-800/40">
-                        <span>۴. دینو_سوار</span>
-                        <span class="font-mono text-gray-300">۵,۳۰۰</span>
-                    </div>
-                    <div class="flex justify-between items-center text-sm p-2 rounded-lg bg-cyan-500/10 border border-cyan-500/20">
-                        <span class="font-bold text-cyan-400">۵. شما (<span id="leaderboard-my-name" class="text-xs">دونده</span>)</span>
-                        <span id="leaderboard-my-score" class="font-mono text-cyan-400 font-bold">۰</span>
-                    </div>
+                <div id="monthly-leaderboard-container" class="space-y-3 max-h-[250px] overflow-y-auto pr-1">
+                    <!-- Dynamic Month Ranks will render here -->
                 </div>
             </div>
 
@@ -608,6 +601,82 @@
         });
 
         // ============================================
+        // DYNAMIC LEADERBOARD ROTATION (برترین‌های ماه)
+        // ============================================
+        const botNamesPool = [
+            'سارا_سایبری', 'ماتریکس_دینو', 'آریا_پیکسل', 'کیان_رباتیک', 
+            'الکس_سایفر', 'سینا_کوانتوم', 'آوا_هکر', 'پارسا_بیت', 
+            'کابوس_نئون', 'امیر_پلاس', 'سهراب_الکترون', 'کاربر_ناشناس'
+        ];
+
+        let currentLeaderboard = [
+            { rank: 1, name: "amirbinyaz ★", score: 955210, isBot: false },
+            { rank: 2, name: "سارا_سایبری", score: 812400, isBot: true },
+            { rank: 3, name: "ماتریکس_دینو", score: 715900, isBot: true },
+            { rank: 4, name: "آریا_پیکسل", score: 531200, isBot: true },
+            { rank: 5, name: "شما", score: 0, isUser: true }
+        ];
+
+        function shuffleLeaderboard() {
+            // Update other leaderboard bot names and randomize scores slightly
+            let pool = [...botNamesPool];
+            currentLeaderboard.forEach(item => {
+                if (item.isBot) {
+                    const randomIndex = Math.floor(Math.random() * pool.length);
+                    item.name = pool.splice(randomIndex, 1)[0];
+                    // Give them huge monthly scores
+                    item.score = Math.floor(Math.random() * 400000) + 400000;
+                }
+            });
+
+            // Sort bots by score
+            let bots = currentLeaderboard.filter(i => i.isBot).sort((a,b) => b.score - a.score);
+            
+            // Re-assemble ranking list
+            currentLeaderboard = [
+                { rank: 1, name: "amirbinyaz ★", score: 955210, isBot: false },
+                { rank: 2, name: bots[0].name, score: bots[0].score, isBot: true },
+                { rank: 3, name: bots[1].name, score: bots[1].score, isBot: true },
+                { rank: 4, name: bots[2].name, score: bots[2].score, isBot: true },
+                { rank: 5, name: registeredUser || "شما", score: userHighScore * 50, isUser: true } // Visual scaled monthly equivalent score
+            ];
+
+            renderLeaderboard();
+        }
+
+        function renderLeaderboard() {
+            const container = document.getElementById('monthly-leaderboard-container');
+            container.innerHTML = '';
+
+            currentLeaderboard.forEach(item => {
+                let bgClass = "bg-gray-800/40";
+                let textClass = "text-gray-300";
+
+                if (item.rank === 1) {
+                    bgClass = "bg-pink-500/10 border border-pink-500/20";
+                    textClass = "text-pink-400 font-bold";
+                } else if (item.isUser) {
+                    bgClass = "bg-cyan-500/10 border border-cyan-500/20";
+                    textClass = "text-cyan-400 font-bold";
+                }
+
+                const scoreText = item.score.toLocaleString('fa-IR');
+                const displayName = item.isUser && registeredUser ? `۵. ${registeredUser} (شما)` : `${item.rank}. ${item.name}`;
+
+                const itemHtml = `
+                    <div class="flex justify-between items-center text-sm p-2 rounded-lg ${bgClass} transition-all duration-500">
+                        <span class="${textClass}">${displayName}</span>
+                        <span class="font-mono ${textClass}">${scoreText}</span>
+                    </div>
+                `;
+                container.innerHTML += itemHtml;
+            });
+        }
+
+        // Rotate Leaderboard every 15 seconds to keep it dynamic and live!
+        setInterval(shuffleLeaderboard, 15000);
+
+        // ============================================
         // LOGO MOTION & INITIALIZATION ENGINE
         // ============================================
         window.addEventListener('DOMContentLoaded', () => {
@@ -627,6 +696,8 @@
                     checkUserRegistration();
                 }, 750);
             }, 2500);
+
+            shuffleLeaderboard();
         });
 
         // Check if registration needed
@@ -649,6 +720,7 @@
                 registeredUser = nickname;
                 document.getElementById('regModal').classList.add('hidden');
                 initUserProfile();
+                shuffleLeaderboard(); // refresh name in scoreboard
                 showAlert("عضویت موفقیت‌آمیز", `به شبکه سایبری خوش آمدی، ${nickname}! آماده بازی باش.`);
             }
         });
@@ -720,7 +792,10 @@
             // Sync scores inside UI
             document.getElementById('live-high-score').innerText = userHighScore;
             document.getElementById('sidebar-high-score').innerText = userHighScore.toLocaleString('fa-IR');
-            document.getElementById('leaderboard-my-score').innerText = userHighScore.toLocaleString('fa-IR');
+            if (currentLeaderboard[4]) {
+                currentLeaderboard[4].score = userHighScore * 50;
+            }
+            renderLeaderboard();
         }
 
         updateAdVisualsOnPage();
@@ -1194,19 +1269,48 @@
             }
         });
 
-        // Mobile touch handlers
-        document.getElementById('mobileJumpBtn').addEventListener('touchstart', (e) => {
+        // ============================================
+        // HIGH-PERFORMANCE MOBILE CONTROLS (FIXED!)
+        // ============================================
+        const jumpBtn = document.getElementById('mobileJumpBtn');
+        const duckBtn = document.getElementById('mobileDuckBtn');
+
+        function handleMobileJumpStart(e) {
             e.preventDefault();
-            if (isPlaying) runner.jump();
-        });
-        document.getElementById('mobileDuckBtn').addEventListener('touchstart', (e) => {
+            if (isPlaying) {
+                runner.jump();
+            } else {
+                // Allows starting/restarting game directly by touching the jump button on mobile
+                const isStartVisible = !document.getElementById('game-start-screen').classList.contains('hidden');
+                const isOverVisible = !document.getElementById('game-over-screen').classList.contains('hidden');
+                if (isStartVisible || isOverVisible) {
+                    initNewGame();
+                }
+            }
+        }
+
+        function handleMobileDuckStart(e) {
             e.preventDefault();
-            runner.duck(true);
-        });
-        document.getElementById('mobileDuckBtn').addEventListener('touchend', (e) => {
+            if (isPlaying) {
+                runner.duck(true);
+            }
+        }
+
+        function handleMobileDuckEnd(e) {
             e.preventDefault();
             runner.duck(false);
-        });
+        }
+
+        // Using pointer events (highly responsive on modern touch/hybrid screens)
+        jumpBtn.addEventListener('pointerdown', handleMobileJumpStart);
+        
+        duckBtn.addEventListener('pointerdown', handleMobileDuckStart);
+        duckBtn.addEventListener('pointerup', handleMobileDuckEnd);
+        duckBtn.addEventListener('pointerleave', handleMobileDuckEnd);
+
+        // Backup TouchEvent prevention to avoid zooming/scrolling on action buttons
+        jumpBtn.addEventListener('touchstart', (e) => e.preventDefault(), {passive: false});
+        duckBtn.addEventListener('touchstart', (e) => e.preventDefault(), {passive: false});
 
         document.getElementById('startGameBtn').addEventListener('click', initNewGame);
         document.getElementById('restartGameBtn').addEventListener('click', initNewGame);
