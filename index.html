@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بازی دایناسور سایبری | Cyber Cyberpunk Runner</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for premium look -->
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #0b0f19;
+            color: #f3f4f6;
+            overflow-x: hidden;
+        }
+        /* Neon effects */
+        .neon-border {
+            box-shadow: 0 0 15px rgba(236, 72, 153, 0.4), inset 0 0 15px rgba(236, 72, 153, 0.2);
+            border: 1px solid rgba(236, 72, 153, 0.6);
+        }
+        .neon-text-pink {
+            text-shadow: 0 0 8px rgba(236, 72, 153, 0.8);
+        }
+        .neon-text-cyan {
+            text-shadow: 0 0 8px rgba(34, 211, 238, 0.8);
+        }
+        .neon-text-yellow {
+            text-shadow: 0 0 12px rgba(234, 179, 8, 0.9);
+        }
+        .neon-button-pink {
+            background: linear-gradient(135deg, #ec4899 0%, #be185d 100%);
+            box-shadow: 0 0 15px rgba(236, 72, 153, 0.5);
+            transition: all 0.3s ease;
+        }
+        .neon-button-pink:hover {
+            box-shadow: 0 0 25px rgba(236, 72, 153, 0.8);
+            transform: translateY(-2px);
+        }
+        .neon-button-cyan {
+            background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.5);
+            transition: all 0.3s ease;
+        }
+        .neon-button-cyan:hover {
+            box-shadow: 0 0 25px rgba(6, 182, 212, 0.8);
+            transform: translateY(-2px);
+        }
+        /* Glassmorphism */
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f2937;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #374151;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-pink-500 selection:text-white">
+
+    <!-- ==================== LOGO MOTION SCREEN ==================== -->
+    <div id="logo-motion-screen" class="fixed inset-0 bg-[#070a13] z-50 flex flex-col items-center justify-center transition-all duration-750 ease-out">
+        <div class="relative flex items-center justify-center mb-6">
+            <!-- Neon Rotating Circle -->
+            <div class="absolute w-32 h-32 rounded-full border-4 border-t-pink-500 border-r-cyan-400 border-b-yellow-400 border-l-transparent animate-spin duration-1000"></div>
+            <!-- Dinosaur Glow Logo -->
+            <i class="fa-solid fa-dragon text-5xl text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-400 animate-pulse"></i>
+        </div>
+        <h2 class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-cyan-400 tracking-wider font-mono animate-bounce">CYBER DINO</h2>
+        <p class="text-xs text-gray-500 font-mono tracking-[0.3em] uppercase mt-2">Initializing Neural Grid...</p>
+        <div class="w-48 h-1 bg-gray-800 rounded-full mt-4 overflow-hidden relative">
+            <div id="intro-progress" class="h-full bg-gradient-to-r from-pink-500 to-cyan-400 w-0 transition-all duration-1000"></div>
+        </div>
+    </div>
+
+    <!-- ==================== USER REGISTRATION MODAL ==================== -->
+    <div id="regModal" class="fixed inset-0 bg-[#070a13]/95 backdrop-blur-md z-40 flex items-center justify-center p-4 hidden">
+        <div class="glass-panel w-full max-w-md rounded-2xl border border-pink-500/30 p-8 text-center space-y-6 shadow-2xl">
+            <div class="w-16 h-16 mx-auto rounded-full bg-pink-500/10 flex items-center justify-center text-pink-500 text-3xl">
+                <i class="fa-solid fa-id-badge"></i>
+            </div>
+            <div>
+                <h3 class="text-2xl font-black text-white">لقب خود را ثبت کنید</h3>
+                <p class="text-xs text-gray-400 mt-1">یک نام کاربری یا لقب بنویسید تا رکورد شما ثبت شود</p>
+            </div>
+            <form id="regForm" class="space-y-4">
+                <input type="text" id="regNickname" required maxlength="15" class="w-full bg-gray-900/80 border border-gray-800 rounded-xl py-3 px-4 text-center text-white font-bold focus:outline-none focus:border-cyan-400 transition-all placeholder-gray-600" placeholder="لقب شما (مثال: آریا_دینو)">
+                <button type="submit" class="w-full neon-button-cyan text-white font-black py-3 rounded-xl text-lg tracking-wider transition-all">
+                    بزن بریم
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== GAME GUIDE MODAL (LIGHTBULB CLICK) ==================== -->
+    <div id="guideModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+        <div class="glass-panel w-full max-w-md rounded-2xl border border-yellow-500/40 p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b border-gray-800 pb-3">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-lightbulb text-yellow-400 text-xl animate-pulse"></i>
+                    <h3 class="text-lg font-bold text-yellow-400">راهنما و آموزش بازی</h3>
+                </div>
+                <button id="closeGuideBtn" class="text-gray-400 hover:text-white transition-colors bg-gray-900/60 p-1.5 rounded-lg border border-gray-800">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="space-y-4 text-sm text-gray-300 leading-relaxed">
+                <div class="flex gap-3 items-start bg-gray-900/40 p-3 rounded-xl border border-gray-800">
+                    <span class="bg-pink-500/20 text-pink-400 px-2 py-1 rounded text-xs font-mono font-black">SPACE / ⬆</span>
+                    <p>پرش دینو از روی موانع لیزری و سنتی روی زمین.</p>
+                </div>
+                <div class="flex gap-3 items-start bg-gray-900/40 p-3 rounded-xl border border-gray-800">
+                    <span class="bg-cyan-500/20 text-cyan-400 px-2 py-1 rounded text-xs font-mono font-black">Arrow Down ⬇</span>
+                    <p>خم شدن برای رد شدن از زیر پهپادهای گشتی و موانع پرنده.</p>
+                </div>
+                <div class="p-3 bg-yellow-500/5 rounded-xl border border-yellow-500/10 text-xs text-yellow-500/95 flex gap-2">
+                    <i class="fa-solid fa-circle-info mt-0.5 shrink-0"></i>
+                    <p>سرعت بازی با افزایش امتیاز به تدریج زیاد می‌شود! از نهایت تمرکز خود استفاده کنید.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Section -->
+    <header class="glass-panel w-full py-4 px-6 sticky top-0 z-30 border-b border-gray-800">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-tr from-pink-500 to-cyan-400 flex items-center justify-center text-white text-xl font-bold shadow-lg animate-pulse">
+                    <i class="fa-solid fa-dragon"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-cyan-400">دایناسور نئونی</h1>
+                    <p class="text-xs text-gray-400 flex items-center gap-1.5">
+                        <span>خوش آمدید،</span>
+                        <span id="header-username" class="text-cyan-400 font-bold">مهمان سایبری</span>
+                    </p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <!-- Glowing Lightbulb Guide Button -->
+                <button id="guideBulbBtn" class="w-11 h-11 rounded-xl bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-400 border border-yellow-500/40 flex items-center justify-center text-xl shadow-lg hover:shadow-yellow-500/30 transition-all duration-300 relative group" title="راهنمای بازی">
+                    <span class="absolute -top-1 -right-1 w-3 h-3 bg-yellow-500 rounded-full animate-ping"></span>
+                    <i class="fa-solid fa-lightbulb"></i>
+                </button>
+
+                <button id="openAdminBtn" class="px-4 py-2.5 text-sm font-semibold rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700 hover:border-pink-500 transition-all duration-300 flex items-center gap-2">
+                    <i class="fa-solid fa-user-shield text-pink-500"></i>
+                    <span class="hidden md:inline">پنل مدیریت</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Top Dynamic Advertisement Area -->
+    <div id="ad-top-container" class="max-w-4xl mx-auto w-full px-4 mt-6 hidden">
+        <a id="ad-top-link" href="#" target="_blank" class="block w-full rounded-xl overflow-hidden shadow-lg border border-cyan-500/30 transition-transform duration-300 hover:scale-[1.01]">
+            <img id="ad-top-img" src="" alt="تبلیغات حامی بازی" class="w-full h-24 object-cover">
+        </a>
+    </div>
+
+    <!-- Main Section with Re-ordered Elements -->
+    <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-grow flex flex-col gap-6">
+        
+        <!-- ROW 1: THE GAME CANVAS SCREEN (HIGHEST PRIORITY - FIRST THING USER SEES) -->
+        <div class="w-full flex flex-col items-center">
+            <div class="w-full max-w-4xl relative glass-panel rounded-3xl overflow-hidden neon-border p-2">
+                
+                <!-- Overlay Game UI -->
+                <div id="game-start-screen" class="absolute inset-0 bg-black/85 flex flex-col items-center justify-center z-10 text-center px-4 transition-all duration-300">
+                    <div class="mb-4 text-pink-500 text-6xl animate-bounce">
+                        <i class="fa-solid fa-dragon"></i>
+                    </div>
+                    <h2 class="text-3xl font-black mb-2 text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-cyan-400">آماده‌ای برای دویدن؟</h2>
+                    <p class="text-gray-400 mb-6 max-w-sm text-sm">از روی موانع لیزری و پهپادهای الکترونیکی بپر و بالاترین رکورد رو به ثبت برسون!</p>
+                    <button id="startGameBtn" class="neon-button-pink text-white font-extrabold px-8 py-3.5 rounded-xl text-lg flex items-center gap-3">
+                        <i class="fa-solid fa-play"></i>
+                        <span>شروع بازی جدید</span>
+                    </button>
+                </div>
+
+                <!-- Game Over Screen -->
+                <div id="game-over-screen" class="absolute inset-0 bg-black/90 flex flex-col items-center justify-center z-10 text-center px-4 hidden transition-all duration-300">
+                    <div class="mb-2 text-red-500 text-5xl">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <h2 class="text-3xl font-black text-red-500 mb-1">سیستم قطع شد!</h2>
+                    <p class="text-gray-400 text-sm mb-4">دیوار امنیتی سایبری بهت برخورد کرد.</p>
+                    
+                    <div class="flex gap-8 mb-6">
+                        <div class="text-center">
+                            <p class="text-xs text-gray-500">امتیاز نهایی</p>
+                            <p id="final-score" class="text-2xl font-black text-cyan-400 font-mono">0000</p>
+                        </div>
+                        <div class="text-center border-r border-gray-800 pr-8">
+                            <p class="text-xs text-gray-500">بهترین رکورد شما</p>
+                            <p id="final-high-score" class="text-2xl font-black text-pink-500 font-mono">0000</p>
+                        </div>
+                    </div>
+
+                    <!-- Custom Game-Over Ad inside modal if enabled -->
+                    <div id="ad-gameover-container" class="mb-5 max-w-xs w-full hidden">
+                        <a id="ad-gameover-link" href="#" target="_blank" class="block border border-pink-500/40 rounded-lg overflow-hidden">
+                            <img id="ad-gameover-img" src="" class="w-full h-16 object-cover" alt="تبلیغات ویژه">
+                        </a>
+                    </div>
+
+                    <button id="restartGameBtn" class="neon-button-cyan text-white font-extrabold px-8 py-3.5 rounded-xl text-lg flex items-center gap-3">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>تلاش مجدد</span>
+                    </button>
+                </div>
+
+                <!-- Real-time Score Overlay -->
+                <div class="absolute top-4 right-4 z-10 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-xl border border-gray-800 text-sm flex gap-4 font-mono font-bold">
+                    <span class="text-gray-400">امتیاز: <span id="live-score" class="text-cyan-400">0</span></span>
+                    <span class="text-gray-500">|</span>
+                    <span class="text-gray-400">بهترین: <span id="live-high-score" class="text-pink-400">0</span></span>
+                </div>
+
+                <!-- Main Game Canvas -->
+                <canvas id="gameCanvas" class="w-full h-auto block rounded-2xl bg-gradient-to-b from-gray-950 to-[#0e1220]"></canvas>
+
+            </div>
+
+            <!-- Touch Action Buttons for Mobile View -->
+            <div class="grid grid-cols-2 gap-4 w-full max-w-4xl md:hidden mt-4">
+                <button id="mobileJumpBtn" class="bg-pink-500/20 active:bg-pink-500/40 border border-pink-500/40 text-pink-400 h-20 rounded-2xl flex flex-col items-center justify-center gap-1 transition-all">
+                    <i class="fa-solid fa-chevron-up text-xl"></i>
+                    <span class="text-xs font-bold">پرش (کلید بالا)</span>
+                </button>
+                <button id="mobileDuckBtn" class="bg-cyan-500/20 active:bg-cyan-500/40 border border-cyan-500/40 text-cyan-400 h-20 rounded-2xl flex flex-col items-center justify-center gap-1 transition-all">
+                    <span class="text-xs font-bold">خم شدن (کلید پایین)</span>
+                    <i class="fa-solid fa-chevron-down text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ROW 2: OTHER MODULES IN LOWER SECTION (PROFILE, LEADERBOARD, CONTACT, ADS) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full items-start">
+            
+            <!-- Column 1: Personalized Player Profile (پروفایل شما) -->
+            <div class="glass-panel p-5 rounded-2xl border border-gray-800 relative overflow-hidden h-full">
+                <div class="absolute -right-6 -bottom-6 text-gray-800/10 text-7xl"><i class="fa-solid fa-user"></i></div>
+                <h3 class="text-lg font-bold text-cyan-400 mb-4 flex items-center gap-2 border-b border-gray-800 pb-2 relative z-10">
+                    <i class="fa-solid fa-address-card"></i>
+                    <span>پروفایل شما</span>
+                </h3>
+                <div class="space-y-4 relative z-10">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-400">لقب دونده شما:</span>
+                        <span id="sidebar-username" class="text-white font-bold text-base">نامشخص</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-400">بالاترین امتیاز شخصی شما:</span>
+                        <span id="sidebar-high-score" class="text-pink-400 font-mono font-black text-lg">۰</span>
+                    </div>
+                    <div class="pt-2">
+                        <span class="text-[10px] text-gray-500 block">دستگاه جاری شما در حافظه سیستم ثبت شده است و بالاترین امتیاز همیشه محفوظ می‌ماند.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Column 2: Simulated Online Players Leaderboard (برترین‌های هفته) -->
+            <div class="glass-panel p-5 rounded-2xl border border-gray-800 h-full">
+                <h3 class="text-lg font-bold text-pink-500 mb-3 flex items-center gap-2 border-b border-gray-800 pb-2">
+                    <i class="fa-solid fa-trophy"></i>
+                    <span>برترین‌های هفته</span>
+                </h3>
+                <div class="space-y-3 max-h-[250px] overflow-y-auto pr-1">
+                    <div class="flex justify-between items-center text-sm p-2 rounded-lg bg-pink-500/10 border border-pink-500/20">
+                        <span class="font-bold text-pink-400">۱. amirbinyaz ★</span>
+                        <span class="font-mono text-pink-300">۱۲,۴۵۰</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm p-2 rounded-lg bg-gray-800/40">
+                        <span>۲. سارا_سایبری</span>
+                        <span class="font-mono text-gray-300">۹,۸۲۰</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm p-2 rounded-lg bg-gray-800/40">
+                        <span>۳. ماتریکس</span>
+                        <span class="font-mono text-gray-300">۷,۱۵۰</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm p-2 rounded-lg bg-gray-800/40">
+                        <span>۴. دینو_سوار</span>
+                        <span class="font-mono text-gray-300">۵,۳۰۰</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm p-2 rounded-lg bg-cyan-500/10 border border-cyan-500/20">
+                        <span class="font-bold text-cyan-400">۵. شما (<span id="leaderboard-my-name" class="text-xs">دونده</span>)</span>
+                        <span id="leaderboard-my-score" class="font-mono text-cyan-400 font-bold">۰</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Column 3: Contact Us Section & Ad (ارتباط با ما و تبلیغات) -->
+            <div class="flex flex-col gap-6 h-full">
+                <!-- Interactive Telegram Support Button Card (ارتباط با ما) -->
+                <div class="glass-panel p-5 rounded-2xl border border-gray-800 flex flex-col justify-between h-full min-h-[175px]">
+                    <div>
+                        <h3 class="text-lg font-bold text-yellow-500 mb-3 flex items-center gap-2 border-b border-gray-800 pb-2">
+                            <i class="fa-solid fa-headset"></i>
+                            <span>ارتباط با ما</span>
+                        </h3>
+                        <p class="text-xs text-gray-400 leading-relaxed mb-4">
+                            برای ارسال نظرات، گزارش باگ‌ها یا درخواست تبلیغات، می‌توانید مستقیماً از طریق تلگرام با پشتیبانی ارتباط برقرار کنید.
+                        </p>
+                    </div>
+                    <a href="https://t.me/PoshtibaniDinoBot" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-extrabold text-xs transition-all duration-300 flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(6,182,212,0.3)] hover:shadow-[0_0_25px_rgba(6,182,212,0.6)] hover:scale-[1.01]">
+                        <i class="fa-brands fa-telegram text-base animate-bounce"></i>
+                        <span>ارتباط با پشتیبانی در تلگرام</span>
+                    </a>
+                </div>
+
+                <!-- Dynamic Advertisement Sidebar -->
+                <div id="ad-sidebar-container" class="glass-panel p-4 rounded-2xl border border-cyan-500/30 hidden">
+                    <span class="text-[10px] text-gray-500 block mb-2 text-left tracking-wider">اسپانسر ویژه سایت</span>
+                    <a id="ad-sidebar-link" href="#" target="_blank" class="block w-full rounded-xl overflow-hidden shadow-lg border border-gray-800 transition-transform duration-300 hover:scale-[1.02]">
+                        <img id="ad-sidebar-img" src="" alt="تبلیغات" class="w-full h-32 object-cover">
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Bottom Dynamic Advertisement Area -->
+    <div id="ad-bottom-container" class="max-w-4xl mx-auto w-full px-4 mb-6 hidden">
+        <a id="ad-bottom-link" href="#" target="_blank" class="block w-full rounded-xl overflow-hidden shadow-lg border border-pink-500/30 transition-transform duration-300 hover:scale-[1.01]">
+            <img id="ad-bottom-img" src="" alt="تبلیغات حامی بازی" class="w-full h-24 object-cover">
+        </a>
+    </div>
+
+    <!-- Footer -->
+    <footer class="glass-panel w-full py-6 px-6 border-t border-gray-900 text-center text-xs text-gray-500">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <p>تمامی حقوق برای بازی شبیه‌ساز دایناسور سایبری محفوظ است. توسعه داده شده با عشق در ایران ❤️</p>
+            <div class="flex gap-4">
+                <span class="hover:text-pink-500 transition-colors cursor-pointer">قوانین سایت</span>
+                <span>•</span>
+                <span class="hover:text-cyan-400 transition-colors cursor-pointer">ارتباط با ما</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== ADMIN PANEL LOGIN MODAL ==================== -->
+    <div id="adminLoginModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+        <div class="glass-panel w-full max-w-md rounded-2xl border border-gray-800 overflow-hidden shadow-2xl animate-fade-in">
+            <div class="p-6 border-b border-gray-800 bg-gradient-to-r from-gray-900 to-indigo-950/40 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-pink-500 flex items-center gap-2">
+                    <i class="fa-solid fa-lock"></i>
+                    <span>ورود به پنل مدیریت تبلیغات</span>
+                </h3>
+                <button id="closeLoginModal" class="text-gray-400 hover:text-white transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <form id="adminLoginForm" class="p-6 space-y-4">
+                <div id="login-error-msg" class="text-xs text-red-500 bg-red-500/10 border border-red-500/20 p-2.5 rounded-lg hidden">
+                    نام کاربری یا رمز عبور اشتباه است!
+                </div>
+                
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">شناسه کاربری مدیر:</label>
+                    <input type="text" id="adminUsername" required class="w-full bg-gray-900/80 border border-gray-800 rounded-lg py-2.5 px-3.5 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-pink-500 transition-all font-mono" placeholder="username">
+                </div>
+                
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">رمز عبور عبور:</label>
+                    <input type="password" id="adminPassword" required class="w-full bg-gray-900/80 border border-gray-800 rounded-lg py-2.5 px-3.5 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-pink-500 transition-all font-mono" placeholder="•••••••••••••">
+                </div>
+                
+                <button type="submit" class="w-full neon-button-pink text-white font-bold py-2.5 rounded-lg text-sm mt-2">
+                    احراز هویت و ورود
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN ADMIN CONTROL PANEL MODAL ==================== -->
+    <div id="adminPanelModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+        <div class="glass-panel w-full max-w-2xl rounded-3xl border border-pink-500/40 overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
+            <!-- Admin Header -->
+            <div class="p-6 border-b border-gray-800 bg-gradient-to-r from-pink-500/10 to-cyan-500/10 flex justify-between items-center shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="text-2xl text-pink-500"><i class="fa-solid fa-sliders"></i></div>
+                    <div>
+                        <h3 class="text-lg font-black text-white">داشبورد کنترل تبلیغات و تنظیمات بازی</h3>
+                        <p class="text-xs text-gray-400">خوش آمدید، <span class="text-pink-400 font-bold">Amir Binyaz</span></p>
+                    </div>
+                </div>
+                <button id="closeAdminPanel" class="text-gray-400 hover:text-white bg-gray-900/80 p-1.5 rounded-lg border border-gray-800 transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <!-- Settings Form inside scrollable body -->
+            <div class="p-6 overflow-y-auto space-y-6 flex-grow">
+                
+                <!-- Section 1: Top Advertisement Slot -->
+                <div class="p-4 rounded-xl border border-gray-800 bg-gray-900/40 space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-sm font-bold text-cyan-400 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                            <span>بنر تبلیغاتی بالای سایت</span>
+                        </h4>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="ad-top-active" class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-500"></div>
+                            <span class="ms-3 text-xs text-gray-400 font-bold">فعال باشد</span>
+                        </label>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs text-gray-500 mb-1">آدرس عکس بنر (فرمت JPG/PNG/GIF):</label>
+                            <input type="text" id="ad-top-img-url" class="w-full bg-gray-950 border border-gray-800 rounded-lg py-2 px-3 text-xs text-white placeholder-gray-700 focus:outline-none focus:border-cyan-500" placeholder="https://example.com/banner.jpg">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-500 mb-1">آدرس لینک کلیک بنر (URL):</label>
+                            <input type="text" id="ad-top-target-url" class="w-full bg-gray-950 border border-gray-800 rounded-lg py-2 px-3 text-xs text-white placeholder-gray-700 focus:outline-none focus:border-cyan-500" placeholder="https://example.com/target-page">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Sidebar Advertisement Slot -->
+                <div class="p-4 rounded-xl border border-gray-800 bg-gray-900/40 space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-sm font-bold text-pink-500 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-pink-500 animate-ping"></span>
+                            <span>بنر تبلیغاتی سایدبار راست</span>
+                        </h4>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="ad-sidebar-active" class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pink-500"></div>
+                            <span class="ms-3 text-xs text-gray-400 font-bold">فعال باشد</span>
+                        </label>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs text-gray-500 mb-1">آدرس عکس بنر:</label>
+                            <input type="text" id="ad-sidebar-img-url" class="w-full bg-gray-950 border border-gray-800 rounded-lg py-2 px-3 text-xs text-white placeholder-gray-700 focus:outline-none focus:border-pink-500" placeholder="https://example.com/sidebar.jpg">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-500 mb-1">آدرس لینک کلیک:</label>
+                            <input type="text" id="ad-sidebar-target-url" class="w-full bg-gray-950 border border-gray-800 rounded-lg py-2 px-3 text-xs text-white placeholder-gray-700 focus:outline-none focus:border-pink-500" placeholder="https://example.com/target">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Bottom Advertisement Slot -->
+                <div class="p-4 rounded-xl border border-gray-800 bg-gray-900/40 space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-sm font-bold text-cyan-400 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                            <span>بنر تبلیغاتی پایین سایت</span>
+                        </h4>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="ad-bottom-active" class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-500"></div>
+                            <span class="ms-3 text-xs text-gray-400 font-bold">فعال باشد</span>
+                        </label>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs text-gray-500 mb-1">آدرس عکس بنر:</label>
+                            <input type="text" id="ad-bottom-img-url" class="w-full bg-gray-950 border border-gray-800 rounded-lg py-2 px-3 text-xs text-white placeholder-gray-700 focus:outline-none focus:border-cyan-500" placeholder="https://example.com/bottom.jpg">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-500 mb-1">آدرس لینک کلیک:</label>
+                            <input type="text" id="ad-bottom-target-url" class="w-full bg-gray-950 border border-gray-800 rounded-lg py-2 px-3 text-xs text-white placeholder-gray-700 focus:outline-none focus:border-cyan-500" placeholder="https://example.com/target">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 4: Game Over Screen Ad -->
+                <div class="p-4 rounded-xl border border-gray-800 bg-gray-900/40 space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-sm font-bold text-yellow-500 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-yellow-500 animate-pulse"></span>
+                            <span>تبلیغات پاپ‌آپ زمان باخت بازی (Game Over)</span>
+                        </h4>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="ad-gameover-active" class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-500"></div>
+                            <span class="ms-3 text-xs text-gray-400 font-bold">فعال باشد</span>
+                        </label>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs text-gray-500 mb-1">آدرس عکس تبلیغ:</label>
+                            <input type="text" id="ad-gameover-img-url" class="w-full bg-gray-950 border border-gray-800 rounded-lg py-2 px-3 text-xs text-white placeholder-gray-700 focus:outline-none focus:border-yellow-500" placeholder="https://example.com/popup.jpg">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-500 mb-1">آدرس لینک کلیک:</label>
+                            <input type="text" id="ad-gameover-target-url" class="w-full bg-gray-950 border border-gray-800 rounded-lg py-2 px-3 text-xs text-white placeholder-gray-700 focus:outline-none focus:border-yellow-500" placeholder="https://example.com/target">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 5: Advanced Game Configurations -->
+                <div class="p-4 rounded-xl border border-gray-800 bg-gray-900/40 space-y-4">
+                    <h4 class="text-sm font-bold text-emerald-400 flex items-center gap-2">
+                        <i class="fa-solid fa-gear"></i>
+                        <span>تنظیمات پیشرفته گیمپلی بازی</span>
+                    </h4>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs text-gray-500 mb-1">سرعت شروع اولیه بازی (پیش فرض: 4.5):</label>
+                            <input type="number" id="game-start-speed" step="0.5" class="w-full bg-gray-950 border border-gray-800 rounded-lg py-2 px-3 text-xs text-white placeholder-gray-700 focus:outline-none focus:border-emerald-500" placeholder="4.5">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-500 mb-1">میزان قدرت جاذبه دینو (پیش فرض: 0.6):</label>
+                            <input type="number" id="game-gravity" step="0.05" class="w-full bg-gray-950 border border-gray-800 rounded-lg py-2 px-3 text-xs text-white placeholder-gray-700 focus:outline-none focus:border-emerald-500" placeholder="0.6">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            
+            <!-- Admin Footer Controls -->
+            <div class="p-6 border-t border-gray-800 bg-gray-950 shrink-0 flex flex-col sm:flex-row justify-between gap-4 items-center">
+                <button id="resetToDefaultBtn" class="text-xs text-red-400 hover:text-red-300 transition-colors">
+                    <i class="fa-solid fa-trash-can mr-1"></i>
+                    <span>بازنشانی به تنظیمات پیش‌فرض کارخانه</span>
+                </button>
+                <div class="flex gap-3 w-full sm:w-auto">
+                    <button id="cancelAdminSettings" class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-sm font-semibold transition-all">انصراف</button>
+                    <button id="saveAdminSettings" class="flex-1 sm:flex-initial px-6 py-2.5 rounded-xl neon-button-cyan text-white text-sm font-extrabold transition-all">ذخیره نهایی تغییرات</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Dialog -->
+    <div id="customAlert" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 hidden">
+        <div class="glass-panel max-w-sm w-full p-5 rounded-2xl border border-cyan-500/50 text-center">
+            <h4 id="alertTitle" class="text-lg font-bold text-cyan-400 mb-2">عملیات موفق</h4>
+            <p id="alertBody" class="text-sm text-gray-300 mb-4">تنظیمات تبلیغات شما با موفقیت به روزرسانی شد.</p>
+            <button id="closeAlert" class="neon-button-pink text-white text-xs px-6 py-2 rounded-lg font-bold">فهمیدم</button>
+        </div>
+    </div>
+
+    <!-- Main Game Logic JavaScript -->
+    <script>
+        // ============================================
+        // STATE & LOCAL STORAGE INITIALIZATION
+        // ============================================
+        const DEFAULT_CONFIGS = {
+            adTopActive: true,
+            adTopImg: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80",
+            adTopTarget: "https://github.com",
+            
+            adSidebarActive: true,
+            adSidebarImg: "https://images.unsplash.com/photo-1579546929518-9e396f3cc809?auto=format&fit=crop&w=400&h=600&q=80",
+            adSidebarTarget: "https://github.com",
+            
+            adBottomActive: true,
+            adBottomImg: "https://images.unsplash.com/photo-1614850523459-c2f4c699c52e?auto=format&fit=crop&w=1200&q=80",
+            adBottomTarget: "https://github.com",
+
+            adGameoverActive: true,
+            adGameoverImg: "https://images.unsplash.com/photo-1563089145-599997674d42?auto=format&fit=crop&w=600&h=300&q=80",
+            adGameoverTarget: "https://github.com",
+
+            gameStartSpeed: 4.5, // Adjusted initially to start nicely normal
+            gameGravity: 0.6
+        };
+
+        // Load configs from LocalStorage or Fallback
+        let currentConfigs = JSON.parse(localStorage.getItem('cyber_dino_configs'));
+        if (!currentConfigs) {
+            currentConfigs = { ...DEFAULT_CONFIGS };
+            localStorage.setItem('cyber_dino_configs', JSON.stringify(currentConfigs));
+        }
+
+        let userHighScore = parseInt(localStorage.getItem('cyber_dino_highscore')) || 0;
+        let registeredUser = localStorage.getItem('cyber_dino_username') || "";
+
+        // Custom alert utility
+        function showAlert(title, message) {
+            document.getElementById('alertTitle').innerText = title;
+            document.getElementById('alertBody').innerText = message;
+            document.getElementById('customAlert').classList.remove('hidden');
+        }
+        document.getElementById('closeAlert').addEventListener('click', () => {
+            document.getElementById('customAlert').classList.add('hidden');
+        });
+
+        // ============================================
+        // LOGO MOTION & INITIALIZATION ENGINE
+        // ============================================
+        window.addEventListener('DOMContentLoaded', () => {
+            const introScreen = document.getElementById('logo-motion-screen');
+            const introProgress = document.getElementById('intro-progress');
+            
+            // Fast loading motion animation simulation
+            setTimeout(() => {
+                introProgress.style.width = '100%';
+            }, 100);
+
+            // Hide logo motion after boot complete
+            setTimeout(() => {
+                introScreen.classList.add('opacity-0');
+                setTimeout(() => {
+                    introScreen.classList.add('hidden');
+                    checkUserRegistration();
+                }, 750);
+            }, 2500);
+        });
+
+        // Check if registration needed
+        function checkUserRegistration() {
+            if (!registeredUser) {
+                // Show Registration Modal
+                document.getElementById('regModal').classList.remove('hidden');
+            } else {
+                // Initialize user profile
+                initUserProfile();
+            }
+        }
+
+        // Handle profile submit
+        document.getElementById('regForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nickname = document.getElementById('regNickname').value.trim();
+            if (nickname) {
+                localStorage.setItem('cyber_dino_username', nickname);
+                registeredUser = nickname;
+                document.getElementById('regModal').classList.add('hidden');
+                initUserProfile();
+                showAlert("عضویت موفقیت‌آمیز", `به شبکه سایبری خوش آمدی، ${nickname}! آماده بازی باش.`);
+            }
+        });
+
+        function initUserProfile() {
+            if (registeredUser) {
+                document.getElementById('header-username').innerText = registeredUser;
+                document.getElementById('sidebar-username').innerText = registeredUser;
+                document.getElementById('leaderboard-my-name').innerText = registeredUser;
+            }
+            updateAdVisualsOnPage();
+        }
+
+        // ============================================
+        // LIGHTBULB INTERACTION (GUIDE POPUP)
+        // ============================================
+        const guideModal = document.getElementById('guideModal');
+        document.getElementById('guideBulbBtn').addEventListener('click', () => {
+            guideModal.classList.remove('hidden');
+        });
+        document.getElementById('closeGuideBtn').addEventListener('click', () => {
+            guideModal.classList.add('hidden');
+        });
+
+        // ============================================
+        // AD RENDER MANAGEMENT
+        // ============================================
+        function updateAdVisualsOnPage() {
+            // Top Ad
+            const topCont = document.getElementById('ad-top-container');
+            if (currentConfigs.adTopActive) {
+                topCont.classList.remove('hidden');
+                document.getElementById('ad-top-img').src = currentConfigs.adTopImg;
+                document.getElementById('ad-top-link').href = currentConfigs.adTopTarget;
+            } else {
+                topCont.classList.add('hidden');
+            }
+
+            // Sidebar Ad
+            const sideCont = document.getElementById('ad-sidebar-container');
+            if (currentConfigs.adSidebarActive) {
+                sideCont.classList.remove('hidden');
+                document.getElementById('ad-sidebar-img').src = currentConfigs.adSidebarImg;
+                document.getElementById('ad-sidebar-link').href = currentConfigs.adSidebarTarget;
+            } else {
+                sideCont.classList.add('hidden');
+            }
+
+            // Bottom Ad
+            const botCont = document.getElementById('ad-bottom-container');
+            if (currentConfigs.adBottomActive) {
+                botCont.classList.remove('hidden');
+                document.getElementById('ad-bottom-img').src = currentConfigs.adBottomImg;
+                document.getElementById('ad-bottom-link').href = currentConfigs.adBottomTarget;
+            } else {
+                botCont.classList.add('hidden');
+            }
+
+            // Gameover PopUp Ad
+            const goCont = document.getElementById('ad-gameover-container');
+            if (currentConfigs.adGameoverActive) {
+                goCont.classList.remove('hidden');
+                document.getElementById('ad-gameover-img').src = currentConfigs.adGameoverImg;
+                document.getElementById('ad-gameover-link').href = currentConfigs.adGameoverTarget;
+            } else {
+                goCont.classList.add('hidden');
+            }
+
+            // Sync scores inside UI
+            document.getElementById('live-high-score').innerText = userHighScore;
+            document.getElementById('sidebar-high-score').innerText = userHighScore.toLocaleString('fa-IR');
+            document.getElementById('leaderboard-my-score').innerText = userHighScore.toLocaleString('fa-IR');
+        }
+
+        updateAdVisualsOnPage();
+
+        // Simulate active player count changing realistically
+        setInterval(() => {
+            const currentPlayers = 1200 + Math.floor(Math.random() * 80);
+            document.getElementById('active-players-count').innerText = currentPlayers.toLocaleString('fa-IR');
+        }, 4000);
+
+        // ============================================
+        // GAME ENGINE (Canvas-based)
+        // ============================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // High DPI Canvas Scaling
+        function resizeCanvas() {
+            const width = 800;
+            const height = 280;
+            canvas.width = width;
+            canvas.height = height;
+        }
+        resizeCanvas();
+
+        // Game State Variables
+        let isPlaying = false;
+        let animationFrameId;
+        let score = 0;
+        let scoreTimer = 0; // Helper timer to make score increase slowly
+        let speed = currentConfigs.gameStartSpeed;
+        const gravity = currentConfigs.gameGravity;
+
+        // Player (Dino Cyber-Bot) representation
+        const runner = {
+            x: 50,
+            y: 0,
+            originalHeight: 46,
+            width: 38,
+            height: 46,
+            vy: 0,
+            isJumping: false,
+            isDucking: false,
+            rotation: 0,
+            animTimer: 0,
+            
+            reset() {
+                this.y = canvas.height - this.height - 20;
+                this.vy = 0;
+                this.isJumping = false;
+                this.isDucking = false;
+                this.height = this.originalHeight;
+            },
+
+            jump() {
+                if (!this.isJumping && !this.isDucking) {
+                    this.vy = -11.5; // Jump strength
+                    this.isJumping = true;
+                }
+            },
+
+            duck(isDuck) {
+                if (this.isJumping) return;
+                this.isDucking = isDuck;
+                if (isDuck) {
+                    this.height = this.originalHeight / 1.6;
+                    this.y = canvas.height - this.height - 20;
+                } else {
+                    this.height = this.originalHeight;
+                    this.y = canvas.height - this.height - 20;
+                }
+            },
+
+            update() {
+                // Gravity & Movement
+                this.vy += gravity;
+                this.y += this.vy;
+
+                const groundY = canvas.height - this.height - 20;
+                if (this.y >= groundY) {
+                    this.y = groundY;
+                    this.vy = 0;
+                    this.isJumping = false;
+                }
+
+                // Animation frames timer
+                this.animTimer += 0.15;
+            },
+
+            draw() {
+                ctx.save();
+                
+                // Add Glow Effect to Cyber Dino
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = '#ec4899'; // Hot pink cyber-glow
+
+                const bodyX = this.x;
+                const bodyY = this.y;
+                const w = this.width;
+                const h = this.height;
+
+                if (this.isDucking) {
+                    // Draw futuristic ducking slidepod / streamlined robo-dino
+                    ctx.fillStyle = '#ec4899';
+                    ctx.beginPath();
+                    ctx.roundRect(bodyX, bodyY, w + 12, h, 8);
+                    ctx.fill();
+
+                    // Jet Thruster Particle trail when ducking
+                    ctx.fillStyle = '#22d3ee';
+                    ctx.fillRect(bodyX - 8, bodyY + 4, 6, 4);
+                } else {
+                    // Stand/Run Mode: High-Tech Neon Dinosaur Outline & Core
+                    ctx.fillStyle = '#ec4899';
+                    ctx.beginPath();
+                    // Head
+                    ctx.roundRect(bodyX + 12, bodyY, 26, 14, 4);
+                    // Neck/Back
+                    ctx.roundRect(bodyX + 8, bodyY + 12, 18, 20, 4);
+                    // Tail
+                    ctx.roundRect(bodyX, bodyY + 20, 10, 10, 2);
+                    ctx.fill();
+
+                    // Eye (Cyan sensor glow)
+                    ctx.fillStyle = '#22d3ee';
+                    ctx.shadowColor = '#22d3ee';
+                    ctx.fillRect(bodyX + 28, bodyY + 4, 5, 3);
+
+                    // Running Leg Animation
+                    ctx.shadowBlur = 0;
+                    ctx.strokeStyle = '#f3f4f6';
+                    ctx.lineWidth = 3;
+
+                    const legCycle = Math.sin(this.animTimer) > 0;
+                    ctx.beginPath();
+                    if (this.isJumping) {
+                        // Tucked legs
+                        ctx.moveTo(bodyX + 14, bodyY + 32);
+                        ctx.lineTo(bodyX + 12, bodyY + 40);
+                        ctx.moveTo(bodyX + 22, bodyY + 32);
+                        ctx.lineTo(bodyX + 20, bodyY + 40);
+                    } else {
+                        // Walking / running movement logic
+                        ctx.moveTo(bodyX + 14, bodyY + 32);
+                        ctx.lineTo(legCycle ? bodyX + 8 : bodyX + 20, bodyY + h + 20);
+
+                        ctx.moveTo(bodyX + 24, bodyY + 32);
+                        ctx.lineTo(legCycle ? bodyX + 30 : bodyX + 18, bodyY + h + 20);
+                    }
+                    ctx.stroke();
+                }
+
+                ctx.restore();
+            }
+        };
+
+        // Obstacles (Cyber Cacti or Floating Sentinel Drones)
+        class Obstacle {
+            constructor() {
+                // Alternates between spike (ground) and drone (flying) based on current score difficulty
+                const isFlying = Math.random() < 0.35 && score > 80;
+                
+                this.type = isFlying ? 'drone' : 'spike';
+                this.width = isFlying ? 28 : (Math.random() < 0.5 ? 20 : 38);
+                this.height = isFlying ? 18 : (Math.random() < 0.5 ? 40 : 52);
+                this.x = canvas.width + 100;
+                
+                if (isFlying) {
+                    // Fly height should require ducking or precise jumping
+                    this.y = canvas.height - 85 - (Math.random() * 20);
+                } else {
+                    this.y = canvas.height - this.height - 20;
+                }
+
+                this.glowColor = isFlying ? '#22d3ee' : '#10b981'; // Cyan for drones, emerald green for neon spikes
+                this.glowBlur = 12;
+            }
+
+            update() {
+                this.x -= speed;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.shadowBlur = this.glowBlur;
+                ctx.shadowColor = this.glowColor;
+                ctx.fillStyle = this.glowColor;
+
+                if (this.type === 'spike') {
+                    // Cyber Neon Spike Grid
+                    ctx.beginPath();
+                    if (this.width > 25) {
+                        // Triple Spike array
+                        ctx.moveTo(this.x, this.y + this.height);
+                        ctx.lineTo(this.x + 8, this.y);
+                        ctx.lineTo(this.x + 16, this.y + this.height);
+                        ctx.lineTo(this.x + 24, this.y + 12);
+                        ctx.lineTo(this.x + 32, this.y + this.height);
+                        ctx.lineTo(this.x + 38, this.y);
+                        ctx.lineTo(this.x + this.width, this.y + this.height);
+                    } else {
+                        // Standard Laser Spike
+                        ctx.moveTo(this.x, this.y + this.height);
+                        ctx.lineTo(this.x + this.width / 2, this.y);
+                        ctx.lineTo(this.x + this.width, this.y + this.height);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Draw safety hazard lines across obstacle base
+                    ctx.fillStyle = '#0f172a';
+                    ctx.fillRect(this.x, this.y + this.height - 6, this.width, 3);
+                } else {
+                    // Flying Spy Drone asset
+                    ctx.beginPath();
+                    ctx.roundRect(this.x, this.y, this.width, this.height, 4);
+                    ctx.fill();
+                    
+                    // Scanning light
+                    ctx.fillStyle = '#ef4444';
+                    ctx.shadowColor = '#ef4444';
+                    ctx.beginPath();
+                    ctx.arc(this.x + 6, this.y + this.height / 2, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            }
+        }
+
+        let obstacles = [];
+        let obstacleSpawnTimer = 0;
+        let particles = [];
+        let screenshake = 0;
+
+        // Visual effects system
+        function spawnImpactParticles(x, y, color) {
+            for (let i = 0; i < 22; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 8,
+                    vy: (Math.random() - 0.5) * 8,
+                    size: Math.random() * 4 + 2,
+                    color: color,
+                    alpha: 1,
+                    decay: Math.random() * 0.03 + 0.01
+                });
+            }
+        }
+
+        function updateAndDrawParticles() {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // Environment Details (Distant Cyber Skyscrapers & Stars)
+        const stars = [];
+        for (let i = 0; i < 40; i++) {
+            stars.push({
+                x: Math.random() * 800,
+                y: Math.random() * 140,
+                size: Math.random() * 1.5 + 0.5,
+                twinkle: Math.random()
+            });
+        }
+
+        function drawBackground() {
+            // Starry sky
+            stars.forEach(s => {
+                s.twinkle += 0.02;
+                const opacity = 0.3 + Math.abs(Math.sin(s.twinkle)) * 0.7;
+                ctx.fillStyle = `rgba(34, 211, 238, ${opacity})`;
+                ctx.fillRect(s.x, s.y, s.size, s.size);
+            });
+
+            // Distant glowing horizon line (Grid base)
+            ctx.strokeStyle = 'rgba(236, 72, 153, 0.15)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, canvas.height - 20);
+            ctx.lineTo(canvas.width, canvas.height - 20);
+            ctx.stroke();
+
+            // Scrolling floor grid hashes
+            ctx.strokeStyle = 'rgba(6, 182, 212, 0.25)';
+            ctx.lineWidth = 2;
+            const gridOffset = (score * speed * 0.3) % 40;
+            ctx.beginPath();
+            for (let x = -gridOffset; x < canvas.width; x += 40) {
+                ctx.moveTo(x, canvas.height - 20);
+                ctx.lineTo(x - 15, canvas.height);
+            }
+            ctx.stroke();
+
+            // Ground safety baseline
+            ctx.fillStyle = '#06b6d4';
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = '#06b6d4';
+            ctx.fillRect(0, canvas.height - 20, canvas.width, 3);
+            ctx.shadowBlur = 0;
+        }
+
+        // ============================================
+        // GAMEPLAY LOOP & ENGINE CONTROLS
+        // ============================================
+        function gameLoop() {
+            if (!isPlaying) return;
+
+            // Handle screenshake
+            ctx.save();
+            if (screenshake > 0) {
+                const dx = (Math.random() - 0.5) * screenshake;
+                const dy = (Math.random() - 0.5) * screenshake;
+                ctx.translate(dx, dy);
+                screenshake *= 0.85;
+                if (screenshake < 0.5) screenshake = 0;
+            }
+
+            // Clear Screen
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw game scenery
+            drawBackground();
+
+            // Update & Draw player
+            runner.update();
+            runner.draw();
+
+            // Spawn obstacles dynamically with random intervals (spawning scaled dynamically)
+            if (obstacleSpawnTimer <= 0) {
+                obstacles.push(new Obstacle());
+                // Spawn interval decreases smoothly as speed increases
+                obstacleSpawnTimer = Math.max(45, 120 - Math.floor(speed * 4)) + Math.random() * 40;
+            } else {
+                obstacleSpawnTimer--;
+            }
+
+            // Update & Draw Obstacles
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                const obs = obstacles[i];
+                obs.update();
+                obs.draw();
+
+                // Check collision (AABB)
+                const dX = runner.x;
+                const dY = runner.y;
+                const dW = runner.width;
+                const dH = runner.height;
+
+                // Adjust collision box slightly for fair gameplay experience
+                if (
+                    dX < obs.x + obs.width - 6 &&
+                    dX + dW - 6 > obs.x &&
+                    dY < obs.y + obs.height - 4 &&
+                    dY + dH > obs.y + 4
+                ) {
+                    handleGameOver();
+                }
+
+                // Remove off-screen obstacles
+                if (obs.x + obs.width < 0) {
+                    obstacles.splice(i, 1);
+                }
+            }
+
+            // Particles VFX
+            updateAndDrawParticles();
+
+            // Slower Score Increment (every 6 frames instead of every frame)
+            scoreTimer++;
+            if (scoreTimer % 6 === 0) {
+                score++;
+                document.getElementById('live-score').innerText = score;
+                
+                // GRADUAL DIFFICULTY PROGRESSION: Speed scales up smoothly and beautifully over time
+                if (score > 0 && score % 40 === 0) {
+                    speed += 0.15; // Slow, stable and smooth acceleration curves
+                }
+            }
+
+            ctx.restore();
+            animationFrameId = requestAnimationFrame(gameLoop);
+        }
+
+        function handleGameOver() {
+            isPlaying = false;
+            cancelAnimationFrame(animationFrameId);
+
+            screenshake = 18; // Strong screenshake
+            spawnImpactParticles(runner.x + runner.width / 2, runner.y + runner.height / 2, '#ec4899');
+            spawnImpactParticles(runner.x + runner.width / 2, runner.y + runner.height / 2, '#22d3ee');
+
+            // Save Highscore
+            if (score > userHighScore) {
+                userHighScore = score;
+                localStorage.setItem('cyber_dino_highscore', userHighScore);
+            }
+
+            // UI Adjustments
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('final-high-score').innerText = userHighScore;
+            updateAdVisualsOnPage();
+
+            document.getElementById('game-over-screen').classList.remove('hidden');
+        }
+
+        function initNewGame() {
+            // Reset gameplay states
+            score = 0;
+            scoreTimer = 0;
+            speed = parseFloat(currentConfigs.gameStartSpeed) || 4.5;
+            obstacles = [];
+            particles = [];
+            obstacleSpawnTimer = 0;
+            runner.reset();
+
+            // UI screens
+            document.getElementById('game-start-screen').classList.add('hidden');
+            document.getElementById('game-over-screen').classList.add('hidden');
+            
+            isPlaying = true;
+            gameLoop();
+        }
+
+        // ============================================
+        // KEYBOARD & CLICK EVENT LISTENERS
+        // ============================================
+        const keyState = {};
+
+        window.addEventListener('keydown', (e) => {
+            keyState[e.code] = true;
+            if (e.code === 'Space' || e.code === 'ArrowUp') {
+                e.preventDefault();
+                if (isPlaying) {
+                    runner.jump();
+                } else if (!document.getElementById('game-start-screen').classList.contains('hidden')) {
+                    initNewGame();
+                } else if (!document.getElementById('game-over-screen').classList.contains('hidden')) {
+                    initNewGame();
+                }
+            }
+            if (e.code === 'ArrowDown') {
+                e.preventDefault();
+                runner.duck(true);
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keyState[e.code] = false;
+            if (e.code === 'ArrowDown') {
+                runner.duck(false);
+            }
+        });
+
+        // Mobile touch handlers
+        document.getElementById('mobileJumpBtn').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (isPlaying) runner.jump();
+        });
+        document.getElementById('mobileDuckBtn').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            runner.duck(true);
+        });
+        document.getElementById('mobileDuckBtn').addEventListener('touchend', (e) => {
+            e.preventDefault();
+            runner.duck(false);
+        });
+
+        document.getElementById('startGameBtn').addEventListener('click', initNewGame);
+        document.getElementById('restartGameBtn').addEventListener('click', initNewGame);
+
+        // ============================================
+        // ADVANCED ADMIN CONTROL PANEL INTERACTION
+        // ============================================
+        const adminLoginModal = document.getElementById('adminLoginModal');
+        const adminPanelModal = document.getElementById('adminPanelModal');
+
+        // Opening Admin Panel - Starts with Login authentication
+        document.getElementById('openAdminBtn').addEventListener('click', () => {
+            adminLoginModal.classList.remove('hidden');
+        });
+
+        // Closing Login Modal
+        document.getElementById('closeLoginModal').addEventListener('click', () => {
+            adminLoginModal.classList.add('hidden');
+        });
+
+        // Login authentication Form
+        document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const usr = document.getElementById('adminUsername').value.trim();
+            const psw = document.getElementById('adminPassword').value.trim();
+
+            if (usr === 'amirbinyaz' && psw === '09178458526amirpc') {
+                // Success! Proceed to actual admin panel
+                adminLoginModal.classList.add('hidden');
+                document.getElementById('login-error-msg').classList.add('hidden');
+                
+                // Clear login fields
+                document.getElementById('adminUsername').value = "";
+                document.getElementById('adminPassword').value = "";
+                
+                // Open real management dashboard
+                openAdminManagementDashboard();
+            } else {
+                // Show Error Message
+                document.getElementById('login-error-msg').classList.remove('hidden');
+            }
+        });
+
+        // Populate dashboard inputs with saved values and show modal
+        function openAdminManagementDashboard() {
+            document.getElementById('ad-top-active').checked = currentConfigs.adTopActive;
+            document.getElementById('ad-top-img-url').value = currentConfigs.adTopImg;
+            document.getElementById('ad-top-target-url').value = currentConfigs.adTopTarget;
+
+            document.getElementById('ad-sidebar-active').checked = currentConfigs.adSidebarActive;
+            document.getElementById('ad-sidebar-img-url').value = currentConfigs.adSidebarImg;
+            document.getElementById('ad-sidebar-target-url').value = currentConfigs.adSidebarTarget;
+
+            document.getElementById('ad-bottom-active').checked = currentConfigs.adBottomActive;
+            document.getElementById('ad-bottom-img-url').value = currentConfigs.adBottomImg;
+            document.getElementById('ad-bottom-target-url').value = currentConfigs.adBottomTarget;
+
+            document.getElementById('ad-gameover-active').checked = currentConfigs.adGameoverActive;
+            document.getElementById('ad-gameover-img-url').value = currentConfigs.adGameoverImg;
+            document.getElementById('ad-gameover-target-url').value = currentConfigs.adGameoverTarget;
+
+            document.getElementById('game-start-speed').value = currentConfigs.gameStartSpeed;
+            document.getElementById('game-gravity').value = currentConfigs.gameGravity;
+
+            adminPanelModal.classList.remove('hidden');
+        }
+
+        // Close Admin Dashboard Modals
+        document.getElementById('closeAdminPanel').addEventListener('click', () => {
+            adminPanelModal.classList.add('hidden');
+        });
+        document.getElementById('cancelAdminSettings').addEventListener('click', () => {
+            adminPanelModal.classList.add('hidden');
+        });
+
+        // Reset settings button inside panel
+        document.getElementById('resetToDefaultBtn').addEventListener('click', () => {
+            currentConfigs = { ...DEFAULT_CONFIGS };
+            localStorage.setItem('cyber_dino_configs', JSON.stringify(currentConfigs));
+            adminPanelModal.classList.add('hidden');
+            updateAdVisualsOnPage();
+            showAlert("بازنشانی موفق", "تمام آگهی‌ها و تنظیمات بازی به مقادیر پیش‌فرض بازگردانده شدند.");
+        });
+
+        // Save admin configurations
+        document.getElementById('saveAdminSettings').addEventListener('click', () => {
+            // Save state
+            currentConfigs.adTopActive = document.getElementById('ad-top-active').checked;
+            currentConfigs.adTopImg = document.getElementById('ad-top-img-url').value;
+            currentConfigs.adTopTarget = document.getElementById('ad-top-target-url').value;
+
+            currentConfigs.adSidebarActive = document.getElementById('ad-sidebar-active').checked;
+            currentConfigs.adSidebarImg = document.getElementById('ad-sidebar-img-url').value;
+            currentConfigs.adSidebarTarget = document.getElementById('ad-sidebar-target-url').value;
+
+            currentConfigs.adBottomActive = document.getElementById('ad-bottom-active').checked;
+            currentConfigs.adBottomImg = document.getElementById('ad-bottom-img-url').value;
+            currentConfigs.adBottomTarget = document.getElementById('ad-bottom-target-url').value;
+
+            currentConfigs.adGameoverActive = document.getElementById('ad-gameover-active').checked;
+            currentConfigs.adGameoverImg = document.getElementById('ad-gameover-img-url').value;
+            currentConfigs.adGameoverTarget = document.getElementById('ad-gameover-target-url').value;
+
+            // Save Advanced Mechanics
+            currentConfigs.gameStartSpeed = parseFloat(document.getElementById('game-start-speed').value) || 4.5;
+            currentConfigs.gameGravity = parseFloat(document.getElementById('game-gravity').value) || 0.6;
+
+            // Commit to Storage & DOM Update
+            localStorage.setItem('cyber_dino_configs', JSON.stringify(currentConfigs));
+            updateAdVisualsOnPage();
+            
+            adminPanelModal.classList.add('hidden');
+            showAlert("تغییرات ذخیره شد", "تنظیمات آگهی‌ها و گیمپلی با موفقیت اعمال شد.");
+        });
+    </script>
+</body>
+</html>
